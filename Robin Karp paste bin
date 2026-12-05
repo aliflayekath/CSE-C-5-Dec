@@ -1,0 +1,59 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+void rabinKarpSearch(const string& text, const string& pattern) {
+    int n = text.length();
+    int m = pattern.length();
+    if (m == 0 || m > n) return; // Guard against empty or oversized pattern
+
+    int d = 256;
+    int q = 101;
+    int pHash = 0;
+    int tHash = 0;
+    int h = 1;
+
+    // Fix 1: h = pow(d, m - 1) % q
+    for (int i = 0; i < m - 1; i++) {
+        h = (h * d) % q;
+    }
+
+    // Calculate initial hash values for pattern and first window of text
+    for (int i = 0; i < m; i++) {
+        pHash = (d * pHash + pattern[i]) % q;
+        tHash = (d * tHash + text[i]) % q;
+    }
+
+    // Fix 2: Include the last valid window (i <= n - m)
+    for (int i = 0; i <= n - m; i++) {
+        if (pHash == tHash) {
+            int j;
+            for (j = 0; j < m; j++) {
+                if (text[i + j] != pattern[j]) {
+                    break;
+                }
+            }
+            if (j == m) {
+                cout << "Pattern found at index " << i << endl;
+            }
+        }
+
+        if (i < n - m) {
+            // Fix 3: Multiply outgoing character text[i] by h
+            tHash = (d * (tHash - text[i] * h) + text[i + m]) % q;
+
+            // Fix 4: Keep tHash positive
+            if (tHash < 0) {
+                tHash += q;
+            }
+        }
+    }
+}
+
+int main() {
+    string text = "ABABDABABC";
+    string pattern = "ABABC";
+    rabinKarpSearch(text, pattern); // Output: Pattern found at index 5
+    return 0;
+}
